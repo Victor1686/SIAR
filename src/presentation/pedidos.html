@@ -424,6 +424,116 @@
 </div>
 
 
+<!-- MODAL PARA VER PEDIDO -->
+<div class="modal fade" id="modalVerPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title pedidos-titulo">Detalles del pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="contenidoVerPedido">
+                Cargando información...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PARA EDITAR PEDIDO -->
+<div class="modal fade" id="modalEditarPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formEditarPedido">
+                <div class="modal-header">
+                    <h5 class="modal-title pedidos-titulo">Editar producto del pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editarIdPedido">
+
+                    <div class="mb-3">
+                        <label for="editarDetallePedido" class="form-label">Producto</label>
+                        <select id="editarDetallePedido" class="form-select" required></select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editarCantidad" class="form-label">Nueva cantidad</label>
+                        <input type="number" id="editarCantidad" class="form-control" min="1" step="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="editarObservacion" class="form-label">Observación</label>
+                        <textarea id="editarObservacion" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div id="errorEditarPedido" class="alert alert-danger d-none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PARA CAMBIAR ESTADO -->
+<div class="modal fade" id="modalEstadoPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="formEstadoPedido">
+                <div class="modal-header">
+                    <h5 class="modal-title pedidos-titulo">Cambiar estado del pedido</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="estadoIdPedido">
+
+                    <p class="text-muted" id="estadoActualPedido"></p>
+
+                    <label for="nuevoEstadoPedido" class="form-label">Nuevo estado</label>
+                    <select id="nuevoEstadoPedido" class="form-select" required>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En preparación">En preparación</option>
+                        <option value="Listo">Listo</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="Facturado">Facturado</option>
+                    </select>
+
+                    <div id="errorEstadoPedido" class="alert alert-danger d-none mt-3"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Actualizar estado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PARA CONFIRMAR CANCELACIÓN -->
+<div class="modal fade" id="modalCancelarPedido" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title pedidos-titulo">Cancelar pedido</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="cancelarIdPedido">
+                <p id="textoCancelarPedido" class="mb-0"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Volver</button>
+                <button type="button" class="btn btn-danger" onclick="Pedidos.confirmarCancelacion()">Sí, cancelar pedido</button>
+            </div>
+        </div>
+    </div>
+</div>
+
     <!-- PIE DE PÁGINA -->
     <footer class="text-center py-4">
         <p class="mb-0">
