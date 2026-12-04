@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const config = require("./config/env");
 const pedidosService = require("./business/pedidos-service");
 const usuariosService = require("./business/usuarios-service");
+const facturacionService = require("./business/facturacion-service");
 const inventarioService = require("./business/inventario-service");
 const mesasService = require("./business/mesas-service");
 require("dotenv").config();
@@ -1005,6 +1006,125 @@ app.get("/api/pedidos/:id/historial", verificarToken, async (req, res) => {
     } catch (error) {
         console.error("Error al consultar historial:", error);
         res.status(400).json({ error: error.message });
+    }
+});
+
+// =========================
+// FACTURACIÓN
+// =========================
+
+app.use("/api/facturas", verificarToken);
+
+// Consultar facturas
+app.get("/api/facturas", async (req, res) => {
+    try {
+        const facturas = await facturacionService.listarFacturas(conexion);
+        res.json(facturas);
+    } catch (error) {
+        console.error("Error al consultar facturas:", error);
+        res.status(500).json({
+            error: "No se pudieron consultar las facturas"
+        });
+    }
+});
+
+// Consultar pedidos pendientes de facturar
+app.get("/api/facturas/pedidos-pendientes", async (req, res) => {
+    try {
+        const pedidos = await facturacionService.listarPedidosPendientesFacturar(
+            conexion
+        );
+
+        res.json(pedidos);
+    } catch (error) {
+        console.error("Error al consultar pedidos pendientes:", error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// Consultar una factura
+app.get("/api/facturas/:id", async (req, res) => {
+    try {
+        const factura = await facturacionService.obtenerFactura(
+            conexion,
+            Number(req.params.id)
+        );
+
+        res.json(factura);
+    } catch (error) {
+        console.error("Error al consultar factura:", error);
+
+        const estado = error.message === "FACTURA_NO_EXISTE" ? 404 : 400;
+
+        res.status(estado).json({ error: error.message });
+    }
+});
+
+// Generar factura
+app.post("/api/facturas", async (req, res) => {
+    try {
+        const resultado = await facturacionService.generarFactura(
+            conexion,
+            Number(req.body.id_pedido),
+            req.usuario.id_usuario
+        );
+
+        res.status(201).json(resultado);
+    } catch (error) {
+        console.error("Error al generar factura:", error);
+
+        const erroresCliente = [
+            "ID_INVALIDO",
+            "USUARIO_INVALIDO",
+            "USUARIO_NO_EXISTE",
+            "PEDIDO_NO_EXISTE",
+            "PEDIDO_NO_ENTREGADO",
+            "PEDIDO_YA_FACTURADO",
+            "PEDIDO_SIN_PRODUCTOS"
+        ];
+
+        const estado = error.code === "ER_DUP_ENTRY" ? 409 :
+            error.code === "ER_NO_REFERENCED_ROW_2" ? 400 :
+            erroresCliente.includes(error.message) ? 400 : 500;
+
+        res.status(estado).json({
+            error: error.code === "ER_DUP_ENTRY"
+                ? "El pedido ya tiene una factura"
+                : error.message
+        });
+    }
+});
+
+// Registrar pago
+app.post("/api/facturas/:id/pagos", async (req, res) => {
+    try {
+        const resultado = await facturacionService.registrarPago(
+            conexion,
+            Number(req.params.id),
+            {
+                ...req.body,
+                id_usuario: req.usuario.id_usuario
+            }
+        );
+
+        res.status(201).json(resultado);
+    } catch (error) {
+        console.error("Error al registrar pago:", error);
+
+        const erroresCliente = [
+            "ID_INVALIDO",
+            "USUARIO_INVALIDO",
+            "USUARIO_NO_EXISTE",
+            "FACTURA_NO_EXISTE",
+            "FACTURA_NO_PENDIENTE",
+            "METODO_PAGO_INVALIDO",
+            "MONTO_INVALIDO",
+            "PAGO_SUPERA_SALDO"
+        ];
+
+        const estado = erroresCliente.includes(error.message) ? 400 : 500;
+
+        res.status(estado).json({ error: error.message });
     }
 });
 

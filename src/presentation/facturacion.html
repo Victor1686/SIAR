@@ -1,153 +1,460 @@
 
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Facturación - SIAR</title>
 
-    <!-- Carga Bootstrap -->
+    <title>Facturación | SIAR</title>
+
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="estilos.css">
+
+    <style>
+        .facturacion-contenedor {
+            padding-top: 55px;
+            padding-bottom: 75px;
+        }
+
+        .facturacion-hero {
+            background: linear-gradient(120deg, #4A141D, #70232D);
+            color: white;
+            padding: 65px 25px;
+            margin-bottom: 35px;
+            text-align: center;
+        }
+
+        .facturacion-hero h1 {
+            color: #F5F0E6;
+            font-family: 'Fraunces', serif;
+        }
+
+        .facturacion-hero p {
+            color: #F5E9E5;
+            margin-bottom: 0;
+        }
+
+        .facturacion-titulo {
+            font-family: 'Fraunces', serif;
+            color: #4A141D;
+        }
+
+        .tarjeta-resumen {
+            background: white;
+            border: 1px solid #DED5C8;
+            border-radius: 8px;
+            padding: 22px;
+            height: 100%;
+        }
+
+        .tarjeta-resumen p {
+            color: #756B62;
+            margin-bottom: 8px;
+        }
+
+        .tarjeta-resumen h2 {
+            color: #70232D;
+            font-size: 1.8rem;
+            margin-bottom: 0;
+        }
+
+        .facturacion-panel {
+            background: white;
+            border: 1px solid #DED5C8;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .facturacion-panel h2 {
+            color: #70232D;
+            font-size: 1.4rem;
+            font-family: 'Fraunces', serif;
+        }
+
+        .tabla-facturas thead th {
+            background: #4A141D;
+            color: #F5F0E6;
+            white-space: nowrap;
+        }
+
+        .tabla-facturas td {
+            vertical-align: middle;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #4A141D;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 7px;
+            border: 1px solid #DED5C8;
+            padding: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #70232D;
+            box-shadow: 0 0 0 0.2rem rgba(112, 35, 45, 0.12);
+        }
+
+        .btn-vino {
+            background: #70232D;
+            color: white;
+            border: 1px solid #70232D;
+        }
+
+        .btn-vino:hover {
+            background: #4A141D;
+            color: white;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: #4A141D;
+            color: white;
+        }
+
+        .modal-header .modal-title {
+            color: #F5F0E6;
+            font-family: 'Fraunces', serif;
+        }
+
+        .modal-header .btn-close {
+            filter: invert(1);
+        }
+
+        .modal-body {
+            padding: 25px;
+            background: #FAF8F5;
+        }
+
+        .modal-footer {
+            background: white;
+        }
+
+        #detalleFactura p {
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .facturacion-hero {
+                padding: 45px 20px;
+            }
+
+            .facturacion-panel {
+                padding: 16px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<!-- Barra de navegación -->
-<nav class="navbar navbar-dark bg-dark mb-4">
-    <div class="container">
-        <a class="navbar-brand" href="index.html">SIAR</a>
 
-        <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-light btn-sm" href="index.html">Inicio</a>
-            <a class="btn btn-outline-light btn-sm" href="menu.html">Menú</a>
-            <a class="btn btn-outline-light btn-sm" href="admin-menu.html">Administrar menú</a>
-            <a class="btn btn-outline-light btn-sm" href="usuarios.html">Usuarios</a>
-            <a class="btn btn-outline-light btn-sm" href="facturacion.html">Facturación</a>
-            <a class="btn btn-outline-light btn-sm" href="reportes.html">Reportes</a>
-        </div>
-    </div>
-</nav>
 
-<div class="container">
-    <h1>Facturación</h1>
-    <p>Consulta las facturas y los pagos del restaurante.</p>
+    <!-- NAVEGACIÓN -->
+    <nav class="navbar navbar-expand-md navbar-dark">
+        <div class="container">
 
-    <!-- Filtros visuales -->
-    <div class="card mb-4">
-        <div class="card-header">Consultar facturas</div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label for="fechaInicio" class="form-label">Fecha inicial</label>
-                    <input type="date" id="fechaInicio" class="form-control">
-                </div>
+            <a class="navbar-brand" href="index.html">
+                SIAR <span class="marca-acento">Restaurante</span>
+            </a>
 
-                <div class="col-md-4">
-                    <label for="fechaFin" class="form-label">Fecha final</label>
-                    <input type="date" id="fechaFin" class="form-control">
-                </div>
+            <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <div class="col-md-4 d-flex align-items-end">
-                    <button class="btn btn-primary"
-                            onclick="alert('Falta conectar la consulta con la API.')">
-                        Consultar
+            <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Inicio</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="menu.html">Menú</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="pedidos.html">Pedidos</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="mesas.html">Mesas</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="inventario.html">Inventario</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-menu.html">Administrar menú</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="usuarios.html">Usuarios</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="facturacion.html">Facturación</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="reportes.html">Reportes</a>
+                    </li>
+                </ul>
+
+                <div class="d-none ms-md-3 mt-3 mt-md-0" id="itemSalir">
+                    <button class="btn btn-cerrar-sesion"
+                        id="btnSalir" type="button">
+                        Cerrar sesión
                     </button>
                 </div>
+
             </div>
         </div>
-    </div>
+    </nav>
 
-    <!-- Listado ilustrativo de facturas -->
-    <h2 class="h4">Facturas registradas</h2>
 
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped">
-            <thead class="table-dark">
-                <tr>
-                    <th>Número</th>
-                    <th>Pedido</th>
-                    <th>Subtotal</th>
-                    <th>Descuento</th>
-                    <th>Impuesto</th>
-                    <th>Total</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>FAC-001</td>
-                    <td>102</td>
-                    <td>$50.000</td>
-                    <td>$0</td>
-                    <td>$9.500</td>
-                    <td>$59.500</td>
-                    <td>Pagada</td>
-                </tr>
-                <tr>
-                    <td>FAC-002</td>
-                    <td>103</td>
-                    <td>$72.000</td>
-                    <td>$5.000</td>
-                    <td>$12.730</td>
-                    <td>$79.730</td>
-                    <td>Pendiente</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
 
-    <!-- Formulario visual de pago -->
-    <div class="card mt-4 mb-4">
-        <div class="card-header">Registrar pago</div>
-        <div class="card-body">
-            <form id="formPago">
-                <div class="mb-3">
-                    <label for="factura" class="form-label">Factura</label>
-                    <select id="factura" class="form-select" required>
-                        <option value="">Seleccionar factura</option>
-                        <option value="FAC-001">FAC-001</option>
-                        <option value="FAC-002">FAC-002</option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="metodo" class="form-label">Método de pago</label>
-                    <select id="metodo" class="form-select" required>
-                        <option value="">Seleccionar método</option>
-                        <option>Efectivo</option>
-                        <option>Tarjeta</option>
-                        <option>Transferencia</option>
-                        <option>Mixto</option>
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label for="monto" class="form-label">Monto recibido</label>
-                    <input type="number" id="monto" class="form-control"
-                           min="1" step="0.01" required>
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Registrar pago
-                </button>
-            </form>
+    <!-- ENCABEZADO -->
+    <section class="facturacion-hero">
+        <div class="container">
+            <h1>Facturación</h1>
+            <p>Administración de facturas y pagos del restaurante.</p>
         </div>
+    </section>
+
+    <main class="container facturacion-contenedor">
+
+        <div id="alerta" class="alert d-none" role="alert"></div>
+
+        <!-- RESUMEN -->
+        <section class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="tarjeta-resumen">
+                    <p>Total de facturas</p>
+                    <h2 id="totalFacturas">0</h2>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="tarjeta-resumen">
+                    <p>Facturas pendientes</p>
+                    <h2 id="facturasPendientes">0</h2>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="tarjeta-resumen">
+                    <p>Facturas pagadas</p>
+                    <h2 id="facturasPagadas">0</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- GENERAR FACTURA -->
+        <section class="facturacion-panel">
+
+            <h2 class="mb-3">Generar factura</h2>
+
+            <p class="text-muted">
+                Selecciona un pedido entregado que todavía no tenga factura.
+            </p>
+
+            <form id="formFactura">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-9">
+                        <label for="pedidoFacturar" class="form-label">
+                            Pedido disponible
+                        </label>
+
+                        <select id="pedidoFacturar" class="form-select" required>
+                            <option value="">Cargando pedidos...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-vino w-100">
+                            Generar factura
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- LISTADO DE FACTURAS -->
+        <section class="facturacion-panel">
+
+            <h2 class="mb-3">Facturas registradas</h2>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover tabla-facturas">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Número</th>
+                            <th>Pedido</th>
+                            <th>Subtotal</th>
+                            <th>Impuesto</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="listaFacturas">
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                Cargando facturas...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL DETALLE DE FACTURA -->
+    <div class="modal fade" id="modalDetalleFactura"
+        tabindex="-1" aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalle de factura</h5>
+
+                    <button type="button" class="btn-close"
+                        data-bs-dismiss="modal" aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div id="detalleFactura"></div>
+
+                    <hr>
+
+                    <!-- REGISTRAR PAGO -->
+                    <form id="formPago">
+
+                        <h5 class="facturacion-titulo mb-3">
+                            Registrar pago
+                        </h5>
+
+                        <input type="hidden" id="pagoIdFactura">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="metodoPago" class="form-label">
+                                    Método de pago
+                                </label>
+
+                                <select id="metodoPago"
+                                    class="form-select" required>
+
+                                    <option value="">Seleccionar método</option>
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta">Tarjeta</option>
+                                    <option value="Transferencia">Transferencia</option>
+                                    <option value="Otro">Otro</option>
+
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="pagoMonto" class="form-label">
+                                    Monto recibido
+                                </label>
+
+                                <input type="number" id="pagoMonto"
+                                    class="form-control"
+                                    min="0.01" step="0.01" required>
+                            </div>
+
+                        </div>
+
+                        <div class="text-end mt-4">
+                            <button type="submit" class="btn btn-vino">
+                                Registrar pago
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
 
-    <p class="text-muted small">
-        Los registros son ficticios. El formulario no realiza cobros ni guarda pagos.
-    </p>
-</div>
+    <!-- PIE DE PÁGINA -->
+    <footer class="text-center py-4">
+        <p class="mb-0">
+            SIAR · Sistema Integral de Administración para Restaurantes
+        </p>
+    </footer>
 
-<script>
-// El pago se conectará posteriormente con la API.
-document.getElementById("formPago").addEventListener("submit", function(event) {
-    event.preventDefault();
+    <!-- SCRIPTS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 
-    alert("Formulario de ejemplo. Falta conectar el pago con la API.");
+    <script>
+        const tokenSesion = localStorage.getItem("token");
+        const itemSalir = document.getElementById("itemSalir");
 
-    this.reset();
-});
-</script>
+        if (tokenSesion && itemSalir) {
+            itemSalir.classList.remove("d-none");
+        }
+
+        if (btnSalir) {
+            btnSalir.addEventListener("click", () => {
+                localStorage.removeItem("token");
+                localStorage.removeItem("usuario");
+                window.location.href = "index.html";
+            });
+        }
+    </script>
+
+    <script src="facturacion.js"></script>
 
 </body>
 </html>
