@@ -331,23 +331,59 @@ function crear() {
         $("totalNuevoPedido").textContent = dinero(total);
     }
 
+
     // CONSULTAR PEDIDO
     async function ver(id) {
         try {
             const pedido = await solicitar(`/${id}`);
-
             const detalles = pedido.productos || [];
 
-            let mensaje = `PEDIDO #${pedido.id_pedido}\n`;
-            mensaje += `Estado: ${pedido.estado}\n`;
-            mensaje += `Total: ${dinero(pedido.total)}\n\n`;
-            mensaje += "PRODUCTOS:\n";
+            let contenido = `
+                <div class="mb-3">
+                    <h5 class="pedidos-titulo">Pedido #${pedido.id_pedido}</h5>
+                    <p class="mb-1"><strong>Estado:</strong> ${escapar(pedido.estado)}</p>
+                    <p class="mb-1"><strong>Total:</strong> ${dinero(pedido.total)}</p>
+                </div>
+                <hr>
+                <h6>Productos del pedido</h6>
+            `;
 
-            detalles.forEach(p => {
-                mensaje += `${p.nombre_producto || p.nombre} x${p.cantidad} - ${dinero(p.subtotal)}\n`;
-            });
+            if (detalles.length) {
+                contenido += `
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
 
-            alert(mensaje);
+                detalles.forEach(p => {
+                    contenido += `
+                        <tr>
+                            <td>${escapar(p.nombre_producto || p.nombre)}</td>
+                            <td>${escapar(p.cantidad)}</td>
+                            <td>${dinero(p.subtotal)}</td>
+                        </tr>
+                    `;
+                });
+
+                contenido += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else {
+                contenido += `<p class="text-muted">Este pedido no tiene productos.</p>`;
+            }
+
+            $("contenidoVerPedido").innerHTML = contenido;
+
+            bootstrap.Modal.getOrCreateInstance($("modalVerPedido")).show();
 
         } catch (error) {
             aviso(error.message, false);
@@ -371,36 +407,51 @@ function crear() {
                 return;
             }
 
-            const idDetalle = Number(prompt(
-                "ID del detalle que deseas modificar:\n" +
-                detalles.map(p =>
-                    `${p.id_detalle} - ${p.nombre_producto || p.nombre} x${p.cantidad}`
-                ).join("\n")
-            ));
+            $("editarIdPedido").value = id;
 
-            const detalle = detalles.find(
-                p => p.id_detalle === idDetalle
-            );
+            $("editarDetallePedido").innerHTML = detalles.map(p => `
+                <option value="${p.id_detalle}">
+                    ${escapar(p.nombre_producto || p.nombre)} x${escapar(p.cantidad)}
+                </option>
+            `).join("");
 
-            if (!detalle) {
-                aviso("Detalle no válido.", false);
-                return;
-            }
+            const actualizarDetalle = () => {
+                const idDetalle = Number($("editarDetallePedido").value);
+                const detalle = detalles.find(p => p.id_detalle === idDetalle);
 
-            const cantidad = Number(prompt(
-                "Nueva cantidad:",
-                detalle.cantidad
-            ));
+                if (detalle) {
+                    $("editarCantidad").value = detalle.cantidad;
+                    $("editarObservacion").value = detalle.observacion || "";
+                }
+            };
+
+            $("editarDetallePedido").onchange = actualizarDetalle;
+            actualizarDetalle();
+
+            $("errorEditarPedido").classList.add("d-none");
+
+            bootstrap.Modal.getOrCreateInstance($("modalEditarPedido")).show();
+
+        } catch (error) {
+            aviso(error.message, false);
+        }
+    }
+
+    // GUARDAR EDICIÓN DEL PEDIDO
+    async function guardarEdicion(event) {
+        event.preventDefault();
+
+        try {
+            const id = $("editarIdPedido").value;
+            const idDetalle = Number($("editarDetallePedido").value);
+            const cantidad = Number($("editarCantidad").value);
+            const observacion = $("editarObservacion").value;
 
             if (!Number.isInteger(cantidad) || cantidad <= 0) {
-                aviso("La cantidad debe ser mayor que cero.", false);
+                $("errorEditarPedido").textContent = "La cantidad debe ser mayor que cero.";
+                $("errorEditarPedido").classList.remove("d-none");
                 return;
             }
-
-            const observacion = prompt(
-                "Nueva observación:",
-                detalle.observacion || ""
-            );
 
             await solicitar(`/${id}`, {
                 method: "PUT",
@@ -413,11 +464,14 @@ function crear() {
                 })
             });
 
+            bootstrap.Modal.getInstance($("modalEditarPedido")).hide();
+
             aviso("Pedido actualizado correctamente.");
             await cargarPedidos();
 
         } catch (error) {
-            aviso(error.message, false);
+            $("errorEditarPedido").textContent = error.message;
+            $("errorEditarPedido").classList.remove("d-none");
         }
     }
 
@@ -443,6 +497,28 @@ function crear() {
         try {
             const pedido = await solicitar(`/${id}`);
 
+            $("estadoIdPedido").value = id;
+            $("estadoActualPedido").textContent = `Estado actual: ${pedido.estado}`;
+
+            $("nuevoEstadoPedido").value = pedido.estado;
+
+            $("errorEstadoPedido").classList.add("d-none");
+
+            bootstrap.Modal.getOrCreateInstance($("modalEstadoPedido")).show();
+
+        } catch (error) {
+            aviso(error.message, false);
+        }
+    }
+
+    // GUARDAR NUEVO ESTADO
+    async function guardarEstado(event) {
+        event.preventDefault();
+
+        try {
+            const id = $("estadoIdPedido").value;
+            const nuevoEstado = $("nuevoEstadoPedido").value;
+
             const estados = [
                 "Pendiente",
                 "En preparación",
@@ -451,15 +527,9 @@ function crear() {
                 "Facturado"
             ];
 
-            const nuevoEstado = prompt(
-                `Estado actual: ${pedido.estado}\n\n` +
-                `Escribe el nuevo estado:\n${estados.join("\n")}`
-            );
-
-            if (!nuevoEstado) return;
-
             if (!estados.includes(nuevoEstado)) {
-                aviso("Estado no válido.", false);
+                $("errorEstadoPedido").textContent = "Estado no válido.";
+                $("errorEstadoPedido").classList.remove("d-none");
                 return;
             }
 
@@ -468,24 +538,41 @@ function crear() {
                 body: JSON.stringify({ estado: nuevoEstado })
             });
 
+            bootstrap.Modal.getInstance($("modalEstadoPedido")).hide();
+
             aviso("Estado actualizado correctamente.");
             await cargarPedidos();
 
         } catch (error) {
-            aviso(error.message, false);
+            $("errorEstadoPedido").textContent = error.message;
+            $("errorEstadoPedido").classList.remove("d-none");
         }
     }
 
     // CANCELAR PEDIDO
     async function cancelar(id) {
         try {
-            if (!confirm(`¿Seguro que deseas cancelar el pedido #${id}?`)) {
-                return;
-            }
+            $("cancelarIdPedido").value = id;
+            $("textoCancelarPedido").textContent =
+                `¿Seguro que deseas cancelar el pedido #${id}?`;
+
+            bootstrap.Modal.getOrCreateInstance($("modalCancelarPedido")).show();
+
+        } catch (error) {
+            aviso(error.message, false);
+        }
+    }
+
+    // CONFIRMAR CANCELACIÓN
+    async function confirmarCancelacion() {
+        try {
+            const id = $("cancelarIdPedido").value;
 
             await solicitar(`/${id}/cancelar`, {
                 method: "PATCH"
             });
+
+            bootstrap.Modal.getInstance($("modalCancelarPedido")).hide();
 
             aviso("Pedido cancelado correctamente.");
             await cargarPedidos();
@@ -495,6 +582,7 @@ function crear() {
             aviso(error.message, false);
         }
     }
+
 
     // HISTORIAL
     async function historial(id) {
@@ -515,7 +603,8 @@ function crear() {
                 aviso("Debes iniciar sesión para consultar los pedidos.", false);
                 return;
             }
-
+            $("formEditarPedido").onsubmit = guardarEdicion;
+            $("formEstadoPedido").onsubmit = guardarEstado;
             await cargarDatos();
             await cargarPedidos();
 
@@ -524,18 +613,21 @@ function crear() {
         }
     }
 
-    return {
-    iniciar,
-    crear,
-    agregarProductoPedido,
-    guardarNuevoPedido,
-    ver,
-    editar,
-    eliminarProducto,
-    cambiarEstado,
-    cancelar,
-    historial
-};
+        return {
+        iniciar,
+        crear,
+        agregarProductoPedido,
+        guardarNuevoPedido,
+        ver,
+        editar,
+        guardarEdicion,
+        eliminarProducto,
+        cambiarEstado,
+        guardarEstado,
+        cancelar,
+        confirmarCancelacion,
+        historial
+    };
 })();
 
 function mostrarFormulario() {
